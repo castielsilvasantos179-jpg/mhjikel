@@ -1,0 +1,5 @@
+{
+  "framework": "express",
+  "buildCommand": "npm install",
+  "outputDirectory": "public"
+}

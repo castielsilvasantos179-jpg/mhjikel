@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Links - Encurtador de URLs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .links-section h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 20px;
+            margin-top: 40px;
+        }
+
+        .links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .link-item {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .link-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .link-name {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .link-url {
+            color: #666;
+            font-size: 12px;
+            word-break: break-all;
+        }
+
+        .link-short {
+            color: #667eea;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .link-clicks {
+            color: #999;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .link-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            border: 1px solid #e0e0e0;
+            color: #333;
+        }
+
+        .btn-copy {
+            background: #667eea;
+            color: white;
+            border: none;
+        }
+
+        .btn-copy:hover {
+            background: #5568d3;
+        }
+
+        .btn-edit {
+            background: #f0ad4e;
+            color: white;
+            border: none;
+        }
+
+        .btn-edit:hover {
+            background: #ec971f;
+        }
+
+        .btn-delete {
+            background: #d9534f;
+            color: white;
+            border: none;
+        }
+
+        .btn-delete:hover {
+            background: #c9302c;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .modal-footer button {
+            flex: 1;
+        }
+
+        .btn-cancel {
+            background: #e0e0e0 !important;
+            color: #333 !important;
+        }
+
+        .btn-cancel:hover {
+            background: #d0d0d0 !important;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 6px;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success {
+            background: #28a745;
+        }
+
+        .toast.error {
+            background: #dc3545;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .link-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .link-actions {
+                width: 100%;
+            }
+
+            .link-actions button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔗 Meus Links</h1>
+            <p class="subtitle">Encurtador de URLs simples e rápido</p>
+        </header>
+
+        <div class="form-section">
+            <div class="form-group">
+                <label for="originalUrl">URL Original</label>
+                <input 
+                    type="text" 
+                    id="originalUrl" 
+                    placeholder="https://exemplo.com/pagina-muito-longa"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="customName">Nome Personalizado (Opcional)</label>
+                <input 
+                    type="text" 
+                    id="customName" 
+                    placeholder="Meu Link"
+                >
+            </div>
+
+            <button onclick="createLink()">+ Criar Link</button>
+        </div>
+
+        <div class="links-section">
+            <h2>Meus Links</h2>
+            <div id="linksList" class="links-list">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <p>Nenhum link criado ainda. Crie um acima!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Edição -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Editar Link</div>
+            
+            <div class="form-group">
+                <label for="editUrl">URL Original</label>
+                <input type="text" id="editUrl">
+            </div>
+
+            <div class="form-group">
+                <label for="editName">Nome Personalizado</label>
+                <input type="text" id="editName">
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeEditModal()">Cancelar</button>
+                <button onclick="saveEdit()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = window.location.origin;
+        let links = [];
+        let editingId = null;
+
+        // Carregar links do localStorage
+        function loadLinks() {
+            const stored = localStorage.getItem('meuslinks');
+            if (stored) {
+                links = JSON.parse(stored);
+            }
+            renderLinks();
+        }
+
+        // Salvar links no localStorage
+        function saveLinks() {
+            localStorage.setItem('meuslinks', JSON.stringify(links));
+        }
+
+        // Gerar código curto aleatório
+        function generateShortCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        // Validar URL
+        function isValidUrl(url) {
+            try {
+                new URL(url.startsWith('http') ? url : `https://${url}`);
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        // Criar novo link
+        function createLink() {
+            const originalUrl = document.getElementById('originalUrl').value.trim();
+            const customName = document.getElementById('customName').value.trim();
+
+            if (!originalUrl) {
+                showToast('Por favor, insira uma URL', 'error');
+                return;
+            }
+
+            if (!isValidUrl(originalUrl)) {
+                showToast('URL inválida', 'error');
+                return;
+            }
+
+            const shortCode = generateShortCode();
+            const link = {
+                id: Date.now(),
+                shortCode,
+                originalUrl: originalUrl.startsWith('http') ? originalUrl : `https://${originalUrl}`,
+                customName: customName || 'Link sem nome',
+                clicks: 0,
+                createdAt: new Date().toISOString()
+            };
+
+            links.push(link);
+            saveLinks();
+            renderLinks();
+
+            document.getElementById('originalUrl').value = '';
+            document.getElementById('customName').value = '';
+
+            showToast('Link criado com sucesso!', 'success');
+        }
+
+        // Renderizar lista de links
+        function renderLinks() {
+            const container = document.getElementById('linksList');
+
+            if (links.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>Nenhum link criado ainda. Crie um acima!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = links.map(link => `
+                <div class="link-item">
+                    <div class="link-info">
+                        <div class="link-name">${link.customName}</div>
+                        <div class="link-url">${link.originalUrl}</div>
+                        <div class="link-short">🔗 ${BASE_URL}/${link.shortCode}</div>
+                        <div class="link-clicks">👁️ ${link.clicks} cliques</div>
+                    </div>
+                    <div class="link-actions">
+                        <button class="btn-small btn-copy" onclick="copyLink('${link.shortCode}')">Copiar</button>
+                        <button class="btn-small btn-edit" onclick="openEditModal(${link.id})">Editar</button>
+                        <button class="btn-small btn-delete" onclick="deleteLink(${link.id})">Deletar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Copiar link para clipboard
+        function copyLink(shortCode) {
+            const fullUrl = `${BASE_URL}/${shortCode}`;
+            navigator.clipboard.writeText(fullUrl).then(() => {
+                showToast('Link copiado!', 'success');
+            });
+        }
+
+        // Abrir modal de edição
+        function openEditModal(id) {
+            const link = links.find(l => l.id === id);
+            if (!link) return;
+
+            editingId = id;
+            document.getElementById('editUrl').value = link.originalUrl;
+            document.getElementById('editName').value = link.customName;
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        // Fechar modal de edição
+        function closeEditModal() {
+            editingId = null;
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        // Salvar edição
+        function saveEdit() {
+            const link = links.find(l => l.id === editingId);
+            if (!link) return;
+
+            const newUrl = document.getElementById('editUrl').value.trim();
+            const newName = document.getElementById('editName').value.trim();
+
+            if (!newUrl) {
+                showToast('URL não pode estar vazia', 'error');
+                return;
+            }
+
+            if (!isValidUrl(newUrl)) {
+                showToast('URL inválida', 'error');
+                return;
+            }
+
+            link.originalUrl = newUrl.startsWith('http') ? newUrl : `https://${newUrl}`;
+            link.customName = newName || 'Link sem nome';
+
+            saveLinks();
+            renderLinks();
+            closeEditModal();
+            showToast('Link atualizado!', 'success');
+        }
+
+        // Deletar link
+        function deleteLink(id) {
+            if (confirm('Tem certeza que deseja deletar este link?')) {
+                links = links.filter(l => l.id !== id);
+                saveLinks();
+                renderLinks();
+                showToast('Link deletado', 'success');
+            }
+        }
+
+        // Mostrar notificação
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Registrar clique em link encurtado
+        function recordClick(shortCode) {
+            const link = links.find(l => l.shortCode === shortCode);
+            if (link) {
+                link.clicks++;
+                saveLinks();
+            }
+        }
+
+        // Verificar se é redirecionamento
+        function checkRedirect() {
+            const path = window.location.pathname.substring(1);
+            if (path && path !== 'index.html' && path !== '') {
+                const link = links.find(l => l.shortCode === path);
+                if (link) {
+                    recordClick(path);
+                    window.location.href = link.originalUrl;
+                } else {
+                    showToast('Link não encontrado', 'error');
+                }
+            }
+        }
+
+        // Fechar modal ao clicar fora
+        document.getElementById('editModal').addEventListener('click', (e) => {
+            if (e.target.id === 'editModal') {
+                closeEditModal();
+            }
+        });
+
+        // Inicializar
+        loadLinks();
+        checkRedirect();
+    </script>
+</body>
+</html>
